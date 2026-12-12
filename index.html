@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4f1">
+  <title>COMPOSER PAIRS</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="site-header">
+      <a class="wordmark" href="#" aria-label="COMPOSER PAIRS">COMPOSER PAIRS</a>
+      <span class="header-index">LISTENING TEST / 016</span>
+    </header>
+
+    <section id="rules-screen" class="screen rules-screen">
+      <div class="eyebrow">音楽識別ゲーム</div>
+      <h1>COMPOSER<br>PAIRS<span class="period">.</span></h1>
+      <p class="lead">16曲を聴いて、同じ作曲者による楽曲を2曲ずつ組み合わせてください。</p>
+      <div class="rule-block">
+        <div class="rule-heading">RULES</div>
+        <ol>
+          <li>番号のついた再生ボタンから、16曲を自由に聴くことができます。</li>
+          <li>同じ作曲者による2曲を選び、8組のペアを作成してください。</li>
+          <li>各ペアの作曲者名も入力できます。作曲者名の入力は任意です。</li>
+          <li>ペアが正解すると1点、さらに作曲者名も正解すると追加で1点です。満点は16点です。</li>
+          <li>結果画面の「結果を保存する」から画像を保存し、主催者にDMで送ってください。</li>
+        </ol>
+      </div>
+      <button id="start-button" class="button button-dark">スタート <span>→</span></button>
+    </section>
+
+    <section id="game-screen" class="screen" hidden>
+      <div class="section-top">
+        <div>
+          <div class="eyebrow">01 — LISTEN</div>
+          <h2>楽曲を聴く</h2>
+        </div>
+        <p class="section-note">番号を選択して再生</p>
+      </div>
+      <div id="track-grid" class="track-grid"></div>
+
+      <div class="answer-section">
+        <div class="section-top answer-title">
+          <div>
+            <div class="eyebrow">02 — ANSWER</div>
+            <h2>ペアを作る</h2>
+          </div>
+          <p class="section-note">全8組を選択してください</p>
+        </div>
+        <div class="answer-head">
+          <span>PAIR</span><span>COMPOSER（任意）</span>
+        </div>
+        <div id="pair-rows" class="pair-rows"></div>
+      </div>
+
+      <div class="game-actions">
+        <button id="reset-button" class="button button-light">リセット</button>
+        <button id="submit-button" class="button button-dark" disabled>解答する <span>→</span></button>
+      </div>
+      <p id="game-message" class="form-message" aria-live="polite"></p>
+    </section>
+
+    <section id="result-screen" class="screen" hidden>
+      <div id="result-capture" class="result-paper">
+        <div class="eyebrow">03 — RESULT</div>
+        <div class="result-heading">
+          <div>
+            <h2>RESULT<span class="period">.</span></h2>
+            <p class="section-note">COMPOSER PAIRS / LISTENING TEST</p>
+          </div>
+          <div class="score-wrap"><span class="score-label">SCORE</span><strong id="score-value">00</strong><span class="score-total">/ 16</span></div>
+        </div>
+        <div id="result-list" class="result-list"></div>
+        <div class="result-footer">COMPOSER PAIRS <span>END OF REPORT</span></div>
+      </div>
+      <div class="result-actions">
+        <button id="save-button" class="button button-dark">結果を保存する <span>↓</span></button>
+        <button id="again-button" class="button button-light">もう一度遊ぶ</button>
+      </div>
+      <p id="save-message" class="form-message" aria-live="polite"></p>
+    </section>
+
+    <footer class="site-footer"><span>COMPOSER PAIRS</span><span>© 2026</span></footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
