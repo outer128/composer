@@ -18,6 +18,7 @@
     }
     if (state.currentButton) {
       state.currentButton.classList.remove("playing");
+      state.currentButton.querySelector(".track-state").textContent = "PLAY";
       state.currentButton = null;
     }
   }
@@ -31,7 +32,10 @@
       const button = document.createElement("button");
       button.className = "track-button";
       button.type = "button";
-      button.innerHTML = `<span class="track-number">${String(track.id).padStart(2, "0")}</span>`;
+      button.innerHTML = `
+        <span class="track-number">${String(track.id).padStart(2, "0")}</span>
+        <span class="track-state">PLAY</span>
+      `;
       button.setAttribute("aria-label", `楽曲 ${track.id} を再生`);
       button.addEventListener("click", () => {
         if (state.currentButton === button) { stopAudio(); return; }
@@ -40,6 +44,7 @@
         state.currentAudio = audio;
         state.currentButton = button;
         button.classList.add("playing");
+        button.querySelector(".track-state").textContent = "PLAYING";
         audio.addEventListener("ended", stopAudio);
         audio.addEventListener("error", () => {
           stopAudio();
@@ -144,25 +149,65 @@
   function renderResults(submitted) {
     const list = $("result-list");
     list.innerHTML = "";
+
     // 正解ペアは作曲者ごとにまとめて表示
     const composers = new Map();
     window.TRACKS.forEach(track => {
       if (!composers.has(track.composer)) composers.set(track.composer, []);
       composers.get(track.composer).push(track);
     });
+
     [...composers.entries()].forEach(([composer, tracks], index) => {
       const row = document.createElement("div");
       row.className = "result-row";
-      const matching = submitted.find(item => item.pairCorrect && item.first.composer === composer);
-      const pairText = tracks.map(track => String(track.id).padStart(2, "0")).join(" / ");
+
+      const pairText = tracks.map(track =>
+        String(track.id).padStart(2, "0")
+      ).join(" / ");
+
       row.innerHTML = `
-        <div class="result-row-top"><span class="result-pair">${String(index + 1).padStart(2, "0")}　${pairText}</span></div>
+        <div class="result-row-top">
+          <span class="result-pair">${String(index + 1).padStart(2, "0")}　${pairText}</span>
+        </div>
         <div class="result-composer">${escapeHtml(composer)}</div>
-        <div class="result-tracks">${tracks.map(track => `${String(track.id).padStart(2, "0")} — ${escapeHtml(track.title)}`).join("<br>")}</div>
+        <div class="result-tracks">
+          ${tracks.map(track =>
+            `${String(track.id).padStart(2, "0")} — ${escapeHtml(track.title)}`
+          ).join("<br>")}
+        </div>
       `;
+
       list.appendChild(row);
     });
+
+    // 自分が入力した作曲者名だけを表示
+    const typedAnswers = submitted
+      .map((item, index) => ({
+        index: index + 1,
+        first: item.first,
+        second: item.second,
+        composer: item.answer.composer.trim()
+      }))
+      .filter(item => item.composer !== "");
+
+    if (typedAnswers.length > 0) {
+      const answerSection = document.createElement("div");
+      answerSection.className = "result-user-answers";
+
+      answerSection.innerHTML = typedAnswers.map(item => `
+        <div class="result-user-answer">
+          <span class="result-pair">
+            PAIR ${String(item.index).padStart(2, "0")}
+         　  ${String(item.first.id).padStart(2, "0")} / ${String(item.second.id).padStart(2, "0")}
+          </span>
+          <div>あなたの回答：${escapeHtml(item.composer)}</div>
+        </div>
+      `).join("");
+
+      list.appendChild(answerSection);
+    }
   }
+
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
