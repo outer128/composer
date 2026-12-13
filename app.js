@@ -18,7 +18,6 @@
     }
     if (state.currentButton) {
       state.currentButton.classList.remove("playing");
-      state.currentButton.querySelector(".track-state").textContent = "PLAY";
       state.currentButton = null;
     }
   }
@@ -32,7 +31,7 @@
       const button = document.createElement("button");
       button.className = "track-button";
       button.type = "button";
-      button.innerHTML = `<span class="track-number">${String(track.id).padStart(2, "0")}</span><span class="track-state">PLAY</span>`;
+      button.innerHTML = `<span class="track-number">${String(track.id).padStart(2, "0")}</span>`;
       button.setAttribute("aria-label", `楽曲 ${track.id} を再生`);
       button.addEventListener("click", () => {
         if (state.currentButton === button) { stopAudio(); return; }
@@ -41,7 +40,6 @@
         state.currentAudio = audio;
         state.currentButton = button;
         button.classList.add("playing");
-        button.querySelector(".track-state").textContent = "PLAYING";
         audio.addEventListener("ended", stopAudio);
         audio.addEventListener("error", () => {
           stopAudio();
@@ -57,11 +55,13 @@
     });
   }
 
-  function optionMarkup(selected, rowIndex) {
+  function optionMarkup(selected, rowIndex, slotKey) {
     const used = new Set();
     state.answers.forEach((answer, index) => {
-      if (index !== rowIndex) {
+      if (index !== rowIndex || slotKey !== "a") {
         if (answer.a) used.add(answer.a);
+      }
+      if (index !== rowIndex || slotKey !== "b") {
         if (answer.b) used.add(answer.b);
       }
     });
@@ -83,9 +83,9 @@
       row.innerHTML = `
         <div class="pair-selects">
           <span class="pair-label">${String(index + 1).padStart(2, "0")}</span>
-          <select aria-label="ペア${index + 1}の1曲目">${optionMarkup(answer.a, index)}</select>
+          <select aria-label="ペア${index + 1}の1曲目">${optionMarkup(answer.a, index, "a")}</select>
           <span class="pair-separator">+</span>
-          <select aria-label="ペア${index + 1}の2曲目">${optionMarkup(answer.b, index)}</select>
+          <select aria-label="ペア${index + 1}の2曲目">${optionMarkup(answer.b, index, "b")}</select>
         </div>
         <input class="composer-input" type="text" maxlength="80" placeholder="作曲者名を入力（任意）" aria-label="ペア${index + 1}の作曲者名">
       `;
@@ -155,9 +155,8 @@
       row.className = "result-row";
       const matching = submitted.find(item => item.pairCorrect && item.first.composer === composer);
       const pairText = tracks.map(track => String(track.id).padStart(2, "0")).join(" / ");
-      const points = matching ? (matching.composerCorrect ? "2 / 2 PT" : "1 / 2 PT") : "0 / 2 PT";
       row.innerHTML = `
-        <div class="result-row-top"><span class="result-pair">PAIR ${String(index + 1).padStart(2, "0")}　${pairText}</span><span class="result-points">${points}</span></div>
+        <div class="result-row-top"><span class="result-pair">${String(index + 1).padStart(2, "0")}　${pairText}</span></div>
         <div class="result-composer">${escapeHtml(composer)}</div>
         <div class="result-tracks">${tracks.map(track => `${String(track.id).padStart(2, "0")} — ${escapeHtml(track.title)}`).join("<br>")}</div>
       `;
@@ -175,7 +174,6 @@
   });
   $("reset-button").addEventListener("click", resetGame);
   $("submit-button").addEventListener("click", evaluate);
-  $("again-button").addEventListener("click", () => { resetGame(); showScreen("game-screen"); });
   $("save-button").addEventListener("click", async () => {
     const button = $("save-button");
     const message = $("save-message");
