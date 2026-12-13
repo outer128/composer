@@ -180,31 +180,20 @@
       list.appendChild(row);
     });
 
-    // 自分が入力した作曲者名だけを表示
-    const typedAnswers = submitted
-      .map((item, index) => ({
-        index: index + 1,
-        first: item.first,
-        second: item.second,
-        composer: item.answer.composer.trim()
-      }))
-      .filter(item => item.composer !== "");
+    const answerSection = document.createElement("div");
+    answerSection.className = "result-user-answers";
 
-    if (typedAnswers.length > 0) {
-      const answerSection = document.createElement("div");
-      answerSection.className = "result-user-answers";
+    answerSection.innerHTML = submitted.map((item, index) => `
+      <div class="result-user-answer">
+        <span class="result-pair">
+          PAIR ${String(index + 1).padStart(2, "0")}
+       　  ${String(item.first.id).padStart(2, "0")}/${String(item.second.id).padStart(2, "0")}
+        </span>
+        <div>あなたの回答：${escapeHtml(item.answer.composer.trim())}</div>
+      </div>
+    `).join("");
 
-      answerSection.innerHTML = typedAnswers.map(item => `
-        <div class="result-user-answer">
-          <span class="result-pair">
-            PAIR ${String(item.index).padStart(2, "0")}
-         　  ${String(item.first.id).padStart(2, "0")} / ${String(item.second.id).padStart(2, "0")}
-          </span>
-          <div>あなたの回答：${escapeHtml(item.composer)}</div>
-        </div>
-      `).join("");
-
-      list.appendChild(answerSection);
+    list.appendChild(answerSection);
     }
   }
 
