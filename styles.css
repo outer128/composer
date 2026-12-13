@@ -75,6 +75,27 @@ h2 { font-size: 25px; font-weight: 500; letter-spacing: -.04em; margin: 0; }
 .result-actions { display: flex; gap: 10px; margin-top: 22px; }
 .site-footer { border-top: 1px solid var(--line); padding: 18px 0 22px; display: flex; justify-content: space-between; color: var(--muted); font-size: 9px; }
 
+.result-user-answers {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+  padding-top: 15px;
+  border-top: 1px solid var(--ink);
+}
+
+.result-user-answer {
+  font-size: 11px;
+  line-height: 1.8;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.result-user-answer .result-pair {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+
 @media (max-width: 620px) {
   .app-shell { width: min(100% - 32px, 920px); }
   .screen { padding-top: 42px; }
