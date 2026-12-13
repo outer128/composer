@@ -194,7 +194,6 @@
     `).join("");
 
     list.appendChild(answerSection);
-    }
   }
 
 
