@@ -9,17 +9,11 @@
 </head>
 <body>
   <main class="app-shell">
-    <header class="site-header">
-      <a class="wordmark" href="#" aria-label="COMPOSER PAIRS">COMPOSER PAIRS</a>
-      <span class="header-index">LISTENING TEST / 016</span>
-    </header>
 
     <section id="rules-screen" class="screen rules-screen">
-      <div class="eyebrow">音楽識別ゲーム</div>
-      <h1>COMPOSER<br>PAIRS<span class="period">.</span></h1>
+      <h1>COMPOSER<br>PAIRS</h1>
       <p class="lead">16曲を聴いて、同じ作曲者による楽曲を2曲ずつ組み合わせてください。</p>
       <div class="rule-block">
-        <div class="rule-heading">RULES</div>
         <ol>
           <li>番号のついた再生ボタンから、16曲を自由に聴くことができます。</li>
           <li>同じ作曲者による2曲を選び、8組のペアを作成してください。</li>
@@ -32,26 +26,11 @@
     </section>
 
     <section id="game-screen" class="screen" hidden>
-      <div class="section-top">
-        <div>
-          <div class="eyebrow">01 — LISTEN</div>
-          <h2>楽曲を聴く</h2>
-        </div>
-        <p class="section-note">番号を選択して再生</p>
-      </div>
+      <div class="section-top"><h2>楽曲を聴く</h2></div>
       <div id="track-grid" class="track-grid"></div>
 
       <div class="answer-section">
-        <div class="section-top answer-title">
-          <div>
-            <div class="eyebrow">02 — ANSWER</div>
-            <h2>ペアを作る</h2>
-          </div>
-          <p class="section-note">全8組を選択してください</p>
-        </div>
-        <div class="answer-head">
-          <span>PAIR</span><span>COMPOSER（任意）</span>
-        </div>
+        <div class="section-top answer-title"><h2>ペアを作る</h2></div>
         <div id="pair-rows" class="pair-rows"></div>
       </div>
 
@@ -64,25 +43,18 @@
 
     <section id="result-screen" class="screen" hidden>
       <div id="result-capture" class="result-paper">
-        <div class="eyebrow">03 — RESULT</div>
         <div class="result-heading">
-          <div>
-            <h2>RESULT<span class="period">.</span></h2>
-            <p class="section-note">COMPOSER PAIRS / LISTENING TEST</p>
-          </div>
-          <div class="score-wrap"><span class="score-label">SCORE</span><strong id="score-value">00</strong><span class="score-total">/ 16</span></div>
+          <h2>RESULT</h2>
+          <div class="score-wrap"><strong id="score-value">00</strong><span class="score-total">/ 16</span></div>
         </div>
         <div id="result-list" class="result-list"></div>
-        <div class="result-footer">COMPOSER PAIRS <span>END OF REPORT</span></div>
       </div>
       <div class="result-actions">
         <button id="save-button" class="button button-dark">結果を保存する <span>↓</span></button>
-        <button id="again-button" class="button button-light">もう一度遊ぶ</button>
       </div>
       <p id="save-message" class="form-message" aria-live="polite"></p>
     </section>
 
-    <footer class="site-footer"><span>COMPOSER PAIRS</span><span>© 2026</span></footer>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="data.js"></script>
