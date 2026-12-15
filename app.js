@@ -301,10 +301,18 @@
       const pairCorrect =
         first.composer === second.composer;
 
-      // 作曲者名も正解か
+      // 作曲者名も正解か（data.js の aliases の別表記も正解にする）
+      const acceptedNames = [
+        first.composer,
+        ...(Array.isArray(first.aliases) ? first.aliases : [])
+      ];
+
       const composerCorrect =
         pairCorrect &&
-        normalize(answer.composer) === normalize(first.composer);
+        acceptedNames.some(
+          (name) =>
+            normalize(answer.composer) === normalize(name)
+        );
 
       if (pairCorrect) score += 1;
       if (composerCorrect) score += 1;
@@ -394,7 +402,7 @@
         </span>
 
         <div>
-          あなたの回答：${escapeHtml(item.answer.composer.trim())}
+          あなたの回答：${escapeHtml(item.answer.composer.trim() || "（未入力）")}
         </div>
 
       </div>
