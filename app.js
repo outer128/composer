@@ -52,6 +52,61 @@
     }
   }
 
+  // 楽曲を再生（ゲーム画面・結果画面で共通）
+  function playTrack(track, button, messageId) {
+
+    // 再生中のボタンをもう一度押した場合は停止
+    if (state.currentButton === button) {
+      stopAudio();
+      return;
+    }
+
+    stopAudio();
+
+    const audio = new Audio(
+      `assets/audio/${track.audio}`
+    );
+
+    state.currentAudio = audio;
+    state.currentButton = button;
+
+    button.classList.add("playing");
+    button.querySelector(".track-state").textContent =
+      "PLAYING";
+
+    audio.addEventListener("ended", () => {
+      if (state.currentAudio === audio) {
+        stopAudio();
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      if (state.currentAudio === audio) {
+        stopAudio();
+      }
+
+      const message = $(messageId);
+
+      if (message) {
+        message.textContent =
+          `音声ファイルを読み込めません：${track.audio}`;
+      }
+    }, { once: true });
+
+    audio.play().catch(() => {
+      if (state.currentAudio === audio) {
+        stopAudio();
+      }
+
+      const message = $(messageId);
+
+      if (message) {
+        message.textContent =
+          `音声ファイルを確認してください：${track.audio}`;
+      }
+    });
+  }
+
   // 16個の再生ボタンを生成
   function buildTrackButtons() {
     const grid = $("track-grid");
@@ -79,59 +134,9 @@
         `楽曲 ${track.id} を再生`
       );
 
-      button.addEventListener("click", () => {
-
-        // 再生中のボタンをもう一度押した場合は停止
-        if (state.currentButton === button) {
-          stopAudio();
-          return;
-        }
-
-        stopAudio();
-
-        const audio = new Audio(
-          `assets/audio/${track.audio}`
-        );
-
-        state.currentAudio = audio;
-        state.currentButton = button;
-
-        button.classList.add("playing");
-        button.querySelector(".track-state").textContent =
-          "PLAYING";
-
-        audio.addEventListener("ended", () => {
-          if (state.currentAudio === audio) {
-            stopAudio();
-          }
-        });
-
-        audio.addEventListener("error", () => {
-          if (state.currentAudio === audio) {
-            stopAudio();
-          }
-
-          const message = $("game-message");
-
-          if (message) {
-            message.textContent =
-              `音声ファイルを読み込めません：${track.audio}`;
-          }
-        }, { once: true });
-
-        audio.play().catch(() => {
-          if (state.currentAudio === audio) {
-            stopAudio();
-          }
-
-          const message = $("game-message");
-
-          if (message) {
-            message.textContent =
-              `音声ファイルを確認してください：${track.audio}`;
-          }
-        });
-      });
+      button.addEventListener("click", () =>
+        playTrack(track, button, "game-message")
+      );
 
       cell.appendChild(button);
       grid.appendChild(cell);
@@ -336,79 +341,89 @@
   }
 
   // 結果画面の生成
+  // 自分の回答を中心に1組ずつ表示し、正解と再生ボタンは
+  // 画面上でのみ見せる（保存画像には含めない）
   function renderResults(submitted) {
     const list = $("result-list");
     if (!list) return;
 
     list.innerHTML = "";
 
-    // 正解ペアを作曲者ごとにまとめる
-    const composers = new Map();
+    submitted.forEach((item, index) => {
+      const row = document.createElement("div");
+      row.className = "result-row";
 
-    tracks.forEach((track) => {
-      if (!composers.has(track.composer)) {
-        composers.set(track.composer, []);
-      }
+      const pairText =
+        `${String(item.first.id).padStart(2, "0")} / ` +
+        `${String(item.second.id).padStart(2, "0")}`;
 
-      composers.get(track.composer).push(track);
-    });
+      const points =
+        (item.pairCorrect ? 1 : 0) +
+        (item.composerCorrect ? 1 : 0);
 
-    // 正解の8ペアを表示
-    [...composers.entries()].forEach(
-      ([composer, composerTracks], index) => {
+      const mark = (correct) => (correct ? "○" : "×");
 
-        const row = document.createElement("div");
-        row.className = "result-row";
+      const correctLine = (track) =>
+        `${String(track.id).padStart(2, "0")} — ` +
+        `${escapeHtml(track.title)}（${escapeHtml(track.composer)}）`;
 
-        const pairText = composerTracks
-          .map((track) =>
-            String(track.id).padStart(2, "0")
-          )
-          .join(" / ");
+      row.innerHTML = `
+        <div class="result-row-top">
+          <span class="result-pair">
+            PAIR ${String(index + 1).padStart(2, "0")}
+            　${pairText}
+          </span>
+          <span class="result-points no-capture">
+            ${points}点
+          </span>
+        </div>
 
-        row.innerHTML = `
-          <div class="result-row-top">
-            <span class="result-pair">
-              ${String(index + 1).padStart(2, "0")}
-             　${pairText}
-            </span>
-          </div>
-
-          <div class="result-composer">
-            ${escapeHtml(composer)}
-          </div>
-
-          <div class="result-tracks">
-            ${composerTracks.map((track) =>
-              `${String(track.id).padStart(2, "0")} — ${escapeHtml(track.title)}`
-            ).join("<br>")}
-          </div>
-        `;
-
-        list.appendChild(row);
-      }
-    );
-
-    // 自分の回答を8組すべて表示
-    const answerSection = document.createElement("div");
-    answerSection.className = "result-user-answers";
-
-    answerSection.innerHTML = submitted.map((item, index) => `
-      <div class="result-user-answer">
-
-        <span class="result-pair">
-          PAIR ${String(index + 1).padStart(2, "0")}
-          　${String(item.first.id).padStart(2, "0")}/${String(item.second.id).padStart(2, "0")}
-        </span>
-
-        <div>
+        <div class="result-answer-name">
           あなたの回答：${escapeHtml(item.answer.composer.trim() || "（未入力）")}
         </div>
 
-      </div>
-    `).join("");
+        <div class="result-correct no-capture">
+          <div class="result-correct-label">
+            ペア ${mark(item.pairCorrect)}　作曲者名 ${mark(item.composerCorrect)}
+          </div>
+          <div class="result-tracks">
+            ${correctLine(item.first)}<br>
+            ${correctLine(item.second)}
+          </div>
+        </div>
 
-    list.appendChild(answerSection);
+        <div class="result-play no-capture"></div>
+      `;
+
+      // 結果画面でもう一度聴ける再生ボタン
+      const playArea = row.querySelector(".result-play");
+
+      [item.first, item.second].forEach((track) => {
+        const button = document.createElement("button");
+        button.className = "result-play-button";
+        button.type = "button";
+
+        button.innerHTML = `
+          <span class="track-number">
+            ${String(track.id).padStart(2, "0")}
+          </span>
+          <span class="track-state">PLAY</span>
+        `;
+
+        button.setAttribute(
+          "aria-label",
+          `楽曲 ${track.id} を再生`
+        );
+
+        button.addEventListener("click", () =>
+          playTrack(track, button, "save-message")
+        );
+
+        playArea.appendChild(button);
+      });
+
+      list.appendChild(row);
+    });
   }
 
   // HTMLとして危険な文字を無害化
@@ -474,7 +489,12 @@
           {
             backgroundColor: "#ffffff",
             scale: 2,
-            useCORS: true
+            useCORS: true,
+            // 保存画像には得点と自分の回答だけを入れる
+            // （正解・○×・再生ボタンは画面上のみ）
+            ignoreElements: (element) =>
+              element.classList &&
+              element.classList.contains("no-capture")
           }
         );
 
