@@ -478,16 +478,64 @@
           }
         );
 
+        const blob = await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/png")
+        );
+
+        if (!blob) {
+          throw new Error("画像データを作成できませんでした");
+        }
+
+        const file = new File(
+          [blob],
+          "composer-pairs-result.png",
+          { type: "image/png" }
+        );
+
+        // スマホでは download 属性が効かないことがあるため、
+        // 共有メニューから保存できるようにする
+        if (
+          navigator.canShare &&
+          navigator.canShare({ files: [file] })
+        ) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: "COMPOSER QUIZ RESULT"
+            });
+
+            if (message) {
+              message.textContent =
+                "共有メニューで「画像を保存」を選ぶと写真に保存できます。主催者にDMで送ってください。";
+            }
+
+            return;
+          } catch (shareError) {
+            if (shareError.name === "AbortError") {
+              if (message) {
+                message.textContent =
+                  "保存をキャンセルしました。もう一度お試しください。";
+              }
+
+              return;
+            }
+            // 共有が使えない場合は下のダウンロード／表示にフォールバック
+          }
+        }
+
+        const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
 
         link.download = "composer-pairs-result.png";
-        link.href = canvas.toDataURL("image/png");
+        link.href = url;
 
         link.click();
 
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+
         if (message) {
           message.textContent =
-            "結果画像を保存しました。主催者にDMで送ってください。";
+            "結果画像を保存しました。保存できない場合は、開いた画像を長押しして保存してください。";
         }
 
       } catch (error) {
