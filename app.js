@@ -371,7 +371,7 @@
         <div class="result-row-top">
           <span class="result-pair">
             PAIR ${String(index + 1).padStart(2, "0")}
-            　${pairText}
+            　${pairText}<span class="capture-only">　${mark(item.pairCorrect)}</span>
           </span>
           <span class="result-points no-capture">
             ${points}点
@@ -379,7 +379,7 @@
         </div>
 
         <div class="result-answer-name">
-          あなたの回答：${escapeHtml(item.answer.composer.trim() || "（未入力）")}
+          あなたの回答：${escapeHtml(item.answer.composer.trim() || "（未入力）")}<span class="capture-only">　${mark(item.composerCorrect)}</span>
         </div>
 
         <div class="result-correct no-capture">
@@ -494,7 +494,15 @@
             // （正解・○×・再生ボタンは画面上のみ）
             ignoreElements: (element) =>
               element.classList &&
-              element.classList.contains("no-capture")
+              element.classList.contains("no-capture"),
+            // 保存画像でのみ○×を表示する（画面上は既存の正誤表示があるため隠す）
+            onclone: (clonedDocument) => {
+              clonedDocument
+                .querySelectorAll(".capture-only")
+                .forEach((element) => {
+                  element.style.display = "inline";
+                });
+            }
           }
         );
 

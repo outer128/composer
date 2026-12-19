@@ -121,3 +121,8 @@ h2 { font-size: 25px; font-weight: 500; letter-spacing: -.04em; margin: 0; }
   .result-actions { flex-direction: column; }
   .result-actions .button { width: 100%; }
 }
+
+/* 保存画像でのみ表示する○×（画面上では隠す） */
+.capture-only {
+  display: none;
+}
