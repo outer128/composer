@@ -523,10 +523,7 @@
         // スマホでは download 属性が効かないことがあるため共有メニューから保存し、
         // パソコンではそのまま画像をダウンロードする
         const isMobile =
-          /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
-          (window.matchMedia &&
-            window.matchMedia("(pointer: coarse)").matches &&
-            navigator.maxTouchPoints > 0);
+          /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent);
 
         if (
           isMobile &&
